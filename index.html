@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robux Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="page-login">
+  <div class="login-grid"></div>
+  <div class="login-blob" style="width:380px;height:380px;background:radial-gradient(circle,#00C8FF18,transparent 70%);top:5%;left:5%;animation:glow 5s infinite;"></div>
+  <div class="login-blob" style="width:460px;height:460px;background:radial-gradient(circle,#FFB30012,transparent 70%);bottom:5%;right:5%;animation:glow 6s infinite 1.5s;"></div>
+
+  <div class="login-card fade-up">
+    <div class="login-logo">
+      <div class="login-icon">◈</div>
+      <div class="login-title">ROBUX MANAGER</div>
+      <div class="login-sub">FIREBASE SYSTEM</div>
+    </div>
+
+    <div class="error-box" id="login-error"></div>
+
+    <label class="field-label" for="f-user">Usuário</label>
+    <input class="field-input" type="text" id="f-user" placeholder="Digite seu usuário" autocomplete="username" />
+
+    <label class="field-label" for="f-pass">Senha</label>
+    <input class="field-input" type="password" id="f-pass" placeholder="••••••••" autocomplete="current-password" style="margin-bottom:24px;" />
+
+    <button class="btn-login" id="btn-login" onclick="doLogin()">ENTRAR</button>
+  </div>
+</div>
+
+<div id="page-dash">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-icon">◈</div>
+      <span class="topbar-title">ROBUX MANAGER</span>
+    </div>
+    <div class="topbar-right">
+      <div class="user-badge">
+        <div class="user-avatar" id="dash-avatar"></div>
+        <div>
+          <div class="user-name" id="dash-uname"></div>
+          <div class="user-role" id="dash-urole"></div>
+        </div>
+      </div>
+      <div class="divider-v"></div>
+      <button class="btn-logout" onclick="doLogout()">SAIR</button>
+    </div>
+  </div>
+
+  <div class="perm-banner" id="perm-banner">
+    <span class="perm-label" id="perm-label"></span>
+    <span id="perm-desc"></span>
+  </div>
+
+  <div class="main">
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('data')">📦&nbsp; Compras</button>
+      <button class="tab-btn"        onclick="switchTab('rules')">🔒&nbsp; Regras</button>
+      <button class="tab-btn"        onclick="switchTab('struct')">🗂&nbsp; Estrutura DB</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-data">
+
+      <div id="admin-add-section" style="display:none;">
+        <button class="btn-add" id="btn-show-add" onclick="toggleAddForm(true)">＋ Adicionar Compra</button>
+        <div class="add-form" id="add-form">
+          <div class="add-form-title">Nova Compra</div>
+          <div class="add-form-grid">
+            <div>
+              <label class="field-label">Pacote</label>
+              <select class="form-select" id="sel-pkg">
+                <option value="0">400 Robux — R$ 14,90</option>
+                <option value="1">800 Robux — R$ 27,90</option>
+                <option value="2">1.700 Robux — R$ 54,90</option>
+                <option value="3">4.500 Robux — R$ 134,90</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Status</label>
+              <select class="form-select" id="sel-status">
+                <option>Concluído</option>
+                <option>Pendente</option>
+              </select>
+            </div>
+            <div class="add-form-btns">
+              <button class="btn-save" id="btn-save" onclick="addRow()">Salvar</button>
+              <button class="btn-cancel-add" onclick="toggleAddForm(false)">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <span class="table-header-title">Compras de Robux</span>
+          <span class="table-header-count" id="row-count">0 registros</span>
+        </div>
+        <div id="table-body-wrap">
+          <div class="table-empty">
+            <span class="spinner spinner-light"></span> Carregando...
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box" id="user-info-box" style="display:none;">
+        <span class="info-box-icon">ℹ️</span>
+        <div>
+          <div class="info-box-title">Permissão de leitura ativa</div>
+          <div class="info-box-text">
+            Como <strong style="color:var(--text)">usuário</strong>, você pode visualizar todos os registros.
+            Operações de escrita (adicionar / remover) são restritas ao
+            <strong style="color:var(--gold)">admin</strong> pelas Firebase Security Rules.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-rules">
+      <div class="warn-banner">
+        <span>⚠️</span>
+        <span>Configure essas regras em <strong style="color:var(--text)">Firebase Console → Realtime Database → Rules</strong> para aplicar o controle de acesso no servidor.</span>
+      </div>
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-header-title">FIREBASE SECURITY RULES</span>
+          <span class="code-header-tag">JSON</span>
+        </div>
+        <pre class="code-body">{
+  <span class="k">"rules"</span>: {
+
+    <span class="k">"users"</span>: {
+      <span class="cm">"$uid"</span>: {
+        <span class="k">".read"</span>:  <span class="g">"$uid === auth.uid"</span>,
+        <span class="k">".write"</span>: <span class="g">"$uid === auth.uid"</span>
+      }
+    },
+
+    <span class="k">"robux-purchases"</span>: {
+      <span class="k">".read"</span>:  <span class="g">"auth != null"</span>,
+      <span class="k">".write"</span>: <span class="go">"root.child('users').child(auth.uid)
+               .child('role').val() === 'admin'"</span>
+    },
+
+    <span class="k">"admin-data"</span>: {
+      <span class="k">".read"</span>:  <span class="go">"root.child('users').child(auth.uid)
+               .child('role').val() === 'admin'"</span>,
+      <span class="k">".write"</span>: <span class="go">"root.child('users').child(auth.uid)
+               .child('role').val() === 'admin'"</span>
+    }
+
+  }
+}</pre>
+      </div>
+
+      <div class="perm-grid">
+        <div class="perm-card">
+          <div class="perm-node">/robux-purchases</div>
+          <div class="perm-row"><span class="perm-key">READ</span>  <span class="perm-val" style="color:var(--acc)">Todos autenticados</span></div>
+          <div class="perm-row"><span class="perm-key">WRITE</span> <span class="perm-val" style="color:var(--gold)">Apenas admin</span></div>
+        </div>
+        <div class="perm-card">
+          <div class="perm-node">/admin-data</div>
+          <div class="perm-row"><span class="perm-key">READ</span>  <span class="perm-val" style="color:var(--gold)">Apenas admin</span></div>
+          <div class="perm-row"><span class="perm-key">WRITE</span> <span class="perm-val" style="color:var(--gold)">Apenas admin</span></div>
+        </div>
+        <div class="perm-card">
+          <div class="perm-node">/users / {uid}</div>
+          <div class="perm-row"><span class="perm-key">READ</span>  <span class="perm-val" style="color:var(--green)">Próprio usuário</span></div>
+          <div class="perm-row"><span class="perm-key">WRITE</span> <span class="perm-val" style="color:var(--green)">Próprio usuário</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-struct">
+      <div class="code-card">
+        <div class="code-header">
+          <span class="code-header-title">ESTRUTURA DO BANCO DE DADOS</span>
+          <span class="code-header-tag">JSON TREE</span>
+        </div>
+        <pre class="code-body">{
+  <span class="k">"robux-purchases"</span>: {
+    <span class="cm">"auto-firebase-key"</span>: {
+      <span class="k">"item"</span>:   <span class="v">"400 Robux"</span>,
+      <span class="k">"valor"</span>:  <span class="v">"R$ 14,90"</span>,
+      <span class="k">"data"</span>:   <span class="v">"10/04/2025"</span>,
+      <span class="k">"status"</span>: <span class="v">"Concluído"</span>
+    },
+    <span class="cm">"..."</span>
+  },
+
+  <span class="k">"users"</span>: {
+    <span class="cm">"uid-do-firebase-auth"</span>: {
+      <span class="k">"role"</span>:     <span class="v">"admin"</span> | <span style="color:#00C8FFCC">"user"</span>,
+      <span class="k">"username"</span>: <span class="v">"admin"</span> | <span style="color:#00C8FFCC">"usuario"</span>
+    }
+  },
+
+  <span class="k">"admin-data"</span>: {
+    <span class="cm">"(dados exclusivos do admin)"</span>
+  }
+}</pre>
+      </div>
+
+      <div class="node-grid">
+        <div class="node-card">
+          <div class="node-icon">📦</div>
+          <div class="node-path" style="color:var(--acc)">/robux-purchases</div>
+          <div class="node-desc">Registros de compra de Robux. Qualquer usuário autenticado pode ler; somente admin pode escrever.</div>
+        </div>
+        <div class="node-card">
+          <div class="node-icon">👤</div>
+          <div class="node-path" style="color:var(--green)">/users</div>
+          <div class="node-desc">Perfis com o campo <code style="color:var(--acc)">role</code>. Cada usuário lê e escreve apenas no próprio nó via UID.</div>
+        </div>
+        <div class="node-card">
+          <div class="node-icon">🔐</div>
+          <div class="node-path" style="color:var(--gold)">/admin-data</div>
+          <div class="node-desc">Nó restrito. Somente admin tem permissão de leitura e escrita. Usuários comuns são bloqueados.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
